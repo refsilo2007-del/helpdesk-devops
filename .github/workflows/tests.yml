@@ -38,13 +38,14 @@ jobs:
         run: python -m compileall helpdesk.py tests
 
       - name: Run tests and coverage
-  run: >
-    python -m pytest -v
-    --junitxml=test-results.xml
-    --cov=helpdesk
-    --cov-report=term-missing
-    --cov-report=xml
-    --cov-fail-under=90
+        run: >
+          python -m pytest -v
+          --junitxml=test-results.xml
+          --cov=helpdesk
+          --cov-report=term-missing
+          --cov-report=xml
+          --cov-fail-under=90
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v7
