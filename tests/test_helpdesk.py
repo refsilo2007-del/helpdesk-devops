@@ -80,3 +80,33 @@ def test_invalid_elapsed_hours_type(value):
     ticket = build_ticket("Database is unavailable", "high")
     with pytest.raises(TypeError):
         remaining_hours(ticket, value)
+def test_build_ticket_min_length():
+    ticket = build_ticket("12345", "low")
+    assert ticket["title"] == "12345"
+
+def test_build_ticket_status_open():
+    ticket = build_ticket("Test", "medium")
+    assert ticket["status"] == "open"
+def test_title_boundary_min():
+    ticket = build_ticket("x" * 5, "low")
+    assert len(ticket["title"]) == 5
+
+def test_title_boundary_max():
+    ticket = build_ticket("x" * 100, "low")
+    assert len(ticket["title"]) == 100
+def test_title_too_short():
+    with pytest.raises(ValueError):
+        build_ticket("Err", "low")
+
+def test_negative_elapsed_hours():
+    ticket = build_ticket("DB down", "high")
+    with pytest.raises(ValueError):
+        remaining_hours(ticket, -5)
+def test_invalid_priority_type_none():
+    with pytest.raises(TypeError):
+        calculate_sla(None)
+def test_full_lifecycle():
+    ticket = build_ticket("Server error", "critical")
+    rem1 = remaining_hours(ticket, 1)
+    rem2 = remaining_hours(ticket, ticket["sla_hours"])
+    assert rem1 > 0 and rem2 == 0
